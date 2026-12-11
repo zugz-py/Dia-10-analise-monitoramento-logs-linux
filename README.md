@@ -1,22 +1,18 @@
-
 # Dia 10 — Análise e monitoramento de logs no Linux
 
 ## Objetivo
 
-Desenvolver habilidades práticas de análise,
-filtragem e monitoramento de logs de autenticação,
-aplicadas à rotina de um Analista SOC Júnior.
+Aprender a analisar, filtrar e monitorar logs utilizando o terminal Linux, simulando atividades da rotina de um analista SOC.
 
-## Ambiente de laboratório
+## Ambiente utilizado
 
 - Ubuntu Server
 - VirtualBox
-- PuTTY e SSH
-- Arquivo de logs fictícios: logs/auth.log
+- PuTTY
+- SSH
+- Arquivo de autenticação simulado (auth.log)
 
-## Comandos estudados
-
-### GREP — Filtragem de informações
+## GREP — Filtragem de informações
 
 | Comando | Função |
 |---|---|
@@ -24,92 +20,131 @@ aplicadas à rotina de um Analista SOC Júnior.
 | `grep -i` | Ignorar maiúsculas e minúsculas |
 | `grep -c` | Contar linhas correspondentes |
 | `grep -n` | Mostrar números das linhas |
-| `grep -v` | Inverter a pesquisa |
+| `grep -v` | Exibir linhas que não correspondem ao padrão |
 | `grep -F` | Pesquisar texto literal |
 | `grep -ic` | Contar linhas ignorando maiúsculas e minúsculas |
 | `grep -in` | Pesquisar e mostrar números das linhas |
+| `grep -cv` | Contar linhas que não correspondem ao padrão |
 | `grep -vn` | Inverter a pesquisa e mostrar números das linhas |
 
-### FIND — Localização de arquivos
+## FIND — Localização de arquivos
 
-| Comando | Função |
+| Comando ou opção | Função |
 |---|---|
 | `find` | Localizar arquivos e diretórios |
 | `-type f` | Localizar arquivos comuns |
 | `-type d` | Localizar diretórios |
 | `-name` | Pesquisar pelo nome |
-| `-iname` | Ignorar maiúsculas e minúsculas |
+| `-iname` | Pesquisar ignorando maiúsculas e minúsculas |
 | `-size 0c` | Localizar arquivos vazios |
 | `-size +1M` | Localizar arquivos maiores que 1 MiB |
 | `-mtime 0` | Localizar arquivos modificados nas últimas 24 horas |
 | `-mtime -7` | Localizar arquivos modificados nos últimos sete dias |
+| `-mtime +7` | Localizar arquivos modificados há pelo menos oito dias |
 
-### LESS — Visualização de logs
+## LESS — Leitura de arquivos
 
 | Comando ou tecla | Função |
 |---|---|
 | `less` | Visualizar arquivos de forma interativa |
-| `/` | Pesquisar palavras |
+| `/` | Pesquisar informações |
 | `n` | Próximo resultado |
 | `N` | Resultado anterior |
 | `g` | Ir ao início do arquivo |
 | `G` | Ir ao final do arquivo |
 | `q` | Sair do visualizador |
 
-### HEAD e TAIL
+## HEAD e TAIL
 
 | Comando | Função |
 |---|---|
-| `head` | Visualizar as primeiras linhas |
+| `head` | Visualizar as primeiras dez linhas |
 | `head -n 5` | Visualizar as cinco primeiras linhas |
-| `tail` | Visualizar as últimas linhas |
+| `tail` | Visualizar as últimas dez linhas |
 | `tail -n 3` | Visualizar as três últimas linhas |
-| `tail -f` | Monitorar novos registros em tempo real |
+| `tail -f` | Acompanhar novos registros em tempo real |
 | `Ctrl + C` | Encerrar o monitoramento |
 
-## Laboratório prático — Análise de autenticações
+## Laboratório prático
 
-Foram simulados eventos de autenticação
-bem-sucedida e malsucedida em um ambiente Linux.
+Criei um arquivo chamado auth.log dentro do diretório de logs do meu laboratório SOC.
 
-### Atividades realizadas
+Nesse arquivo, simulei eventos de autenticação bem-sucedida e malsucedida.
 
-- Identificação de falhas de autenticação.
-- Identificação de autenticações bem-sucedidas.
-- Pesquisa de endereços IP nos logs.
-- Contagem de registros de falhas.
-- Localização de arquivos por extensão, tamanho e data.
-- Monitoramento de logs em tempo real com dois terminais.
+### Registros simulados
 
-### Exemplos de comandos utilizados
+```text
+Dec 10 10:15:20 Failed password for admin from 192.168.1.50
+Dec 10 10:18:30 Accepted password for carlos from 192.168.1.20
+Dec 10 15:25:10 Failed password for root from 192.168.1.80
+```
 
-bash
-grep -ic "Failed" logs/auth.log
-grep -in "accepted" logs/auth.log
-find . -type f -iname "*.log"
-less logs/auth.log
-head -n 1 logs/auth.log
-tail -n 3 logs/auth.log
+### Identificação de falhas de autenticação
+
+```bash
+grep "Failed" logs/auth.log
+```
+
+### Identificação de autenticações bem-sucedidas
+
+```bash
+grep "Accepted" logs/auth.log
+```
+
+### Contagem de falhas
+
+```bash
+grep -c "Failed" logs/auth.log
+```
+
+### Pesquisa de um endereço IP
+
+```bash
+grep -F "192.168.1.50" logs/auth.log
+```
+
+### Localização de arquivos de log
+
+```bash
+find . -type f -name "*.log"
+```
+
+### Localização por data de modificação
+
+```bash
+find ./logs -type f -mtime -7 -name "*.log"
+```
+
+## Monitoramento em tempo real
+
+Utilizei duas sessões simultâneas do PuTTY.
+
+Na primeira sessão, executei:
+
+```bash
 tail -f logs/auth.log
+```
 
-## Resultados
+Na segunda sessão, acrescentei um novo evento de autenticação ao arquivo.
 
-- 40 missões de treinamento realizadas.
-- Simulado final: nota 9/10 com acertos parciais.
-- Monitoramento de novos eventos em tempo real.
-- Desenvolvimento de habilidades de análise de logs.
+Consegui visualizar o novo registro aparecendo automaticamente na primeira sessão, sem precisar executar novamente o comando.
 
-## Evidências
+Essa foi uma das atividades mais interessantes do laboratório, pois consegui observar na prática como funciona o acompanhamento contínuo de logs.
 
-Capturas de tela dos exercícios práticos
-serão adicionadas posteriormente.
+## Dificuldades encontradas
 
-## Conclusão
+Durante os exercícios, tive dificuldade para combinar algumas opções do grep e do find, principalmente ao utilizar filtros por tamanho, data de modificação e extensão.
 
-Este laboratório permitiu desenvolver conhecimentos
-práticos de análise e monitoramento de logs,
-identificação de eventos suspeitos e utilização
-de ferramentas essenciais do Linux para segurança defensiva.
+Realizei 40 missões de treinamento e um simulado final para reforçar esses conhecimentos.
 
-Todos os eventos utilizados foram simulados
-em um ambiente de laboratório.
+## O que aprendi
+
+- Identificar falhas de autenticação.
+- Diferenciar acessos bem-sucedidos e malsucedidos.
+- Pesquisar endereços IP em arquivos de log.
+- Localizar arquivos utilizando diferentes critérios.
+- Combinar opções de comandos Linux.
+- Monitorar novos eventos em tempo real.
+
+Consegui entender melhor como os logs podem auxiliar na identificação e investigação de atividades suspeitas.
+
